@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>扶養の壁チェック 2026｜ネイリスト向け</title>
+<style>
+:root{
+--bg:#F6F4F1; --surface:#FFFFFF; --ink:#2B2320; --soft:#6B6058; --line:#E6E0D8;
+--accent:#B85C7A; --accent-ink:#7C3A50; --accent-soft:#F3E3E8;
+--ok:#4F7A4B; --ok-soft:#EAF1E7; --warn:#B4632F; --warn-soft:#FBEAE0; --bad:#B23A3A; --bad-soft:#F8E4E4;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;padding:16px 14px 70px;}
+.wrap{max-width:720px;margin:0 auto;}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.eyebrow{font-size:12px;font-weight:700;color:var(--accent-ink);margin:0 0 2px;}
+h1{font-size:21px;font-weight:700;margin:0;}
+#status{font-size:11.5px;color:var(--soft);text-align:right;min-height:18px;margin:0 0 4px;}
+#status.bad{color:var(--warn);}
+
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px 0 10px;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--soft);border-radius:10px;padding:9px 13px;flex:1 0 auto;white-space:nowrap;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;}
+.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;}
+.card h2{font-size:15px;margin:0 0 10px;}
+.card h3{font-size:13.5px;margin:14px 0 6px;color:var(--accent-ink);}
+.hint{font-size:12px;color:var(--soft);margin:4px 0 0;}
+.note{font-size:12px;color:var(--soft);}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:14.5px;font-weight:600;font-family:inherit;cursor:pointer;}
+.btn:active{background:var(--accent-ink);}
+.btn.secondary{background:var(--surface);color:var(--accent-ink);border:1.5px solid var(--accent);}
+.btn.ghost{background:none;color:var(--soft);border:1px solid var(--line);}
+.btn.danger{background:var(--bad);}
+.btn.dangerOutline{background:var(--surface);color:var(--bad);border:1.5px solid var(--bad);}
+.btn.small{padding:7px 11px;font-size:13px;}
+.btn.full{width:100%;}
+
+input[type=text],input[type=date],select{width:100%;font-family:inherit;font-size:16px;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);}
+label.f{display:block;font-size:12.5px;color:var(--soft);margin-bottom:11px;}
+label.f>span.l{display:block;margin-bottom:4px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.sfx{display:flex;align-items:center;gap:6px;}
+.sfx span{font-size:13px;color:var(--soft);white-space:nowrap;}
+
+.msg{border-radius:10px;padding:10px 13px;font-size:13px;margin-bottom:12px;}
+.msg.warn{background:var(--warn-soft);color:var(--warn);}
+.msg.ok{background:var(--ok-soft);color:var(--ok);}
+.msg.bad{background:var(--bad-soft);color:var(--bad);}
+.hidden{display:none !important;}
+
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;}
+.chip.good{background:var(--ok-soft);color:var(--ok);}
+.chip.mid{background:var(--warn-soft);color:var(--warn);}
+.chip.bad{background:var(--bad-soft);color:var(--bad);}
+
+.tblwrap{overflow-x:auto;}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;}
+table.cmp th{font-size:11.5px;color:var(--soft);font-weight:600;text-align:right;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap;}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp td:first-child{white-space:normal;min-width:110px;}
+table.cmp td{white-space:nowrap;padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;}
+table.cmp tr:last-child td{border-bottom:none;}
+table.cmp .sub{display:block;font-size:11.5px;color:var(--soft);}
+
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13.5px;border-bottom:1px dashed var(--line);}
+.kv:last-child{border-bottom:none;}
+.kv .k{color:var(--soft);}
+.kv.strong{font-weight:700;}
+.kv.strong .k{color:var(--ink);}
+.neg{color:var(--bad);}
+.pos{color:var(--ok);}
+details.menuDetail{border-top:1px solid var(--line);padding:10px 0 2px;}
+details.menuDetail:first-of-type{border-top:none;}
+details.menuDetail>summary{cursor:pointer;font-weight:700;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+details.menuDetail>summary::-webkit-details-marker{display:none;}
+details.menuDetail>summary::after{content:'▾';color:var(--soft);}
+details.menuDetail[open]>summary::after{content:'▴';}
+
+.line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;padding:8px;background:var(--bg);border-radius:10px;}
+.line select{flex:1 1 100%;}
+.line .amt{flex:0 0 96px;}
+.line .info{flex:1 1 80px;font-size:12px;color:var(--soft);}
+.live{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0 12px;}
+.rowActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.empty{text-align:center;color:var(--soft);font-size:13.5px;padding:22px 10px;}
+.steps{margin:6px 0 12px;padding-left:20px;font-size:13.5px;}
+.steps li{margin-bottom:4px;}
+footer{font-size:11.5px;color:var(--soft);margin-top:18px;text-align:center;}
+.radioRow{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:6px;}
+.radioRow label{display:flex;align-items:center;gap:6px;}
+.radioRow input{width:auto;}
+
+/* 棚卸 */
+.stkItem{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;}
+.stkItem .nm{font-weight:700;font-size:15px;}
+.stkItem .pr{font-size:12px;color:var(--soft);}
+.stkRow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.stkRow .lb{flex:0 0 64px;font-size:13px;color:var(--soft);}
+.stepper{display:flex;align-items:center;gap:6px;}
+.stepper button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent-ink);font-size:20px;font-weight:700;font-family:inherit;cursor:pointer;}
+.stepper input{width:64px;text-align:center;font-size:18px;font-weight:700;padding:8px 4px;}
+.frac button{min-width:52px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;}
+.stkSub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px;}
+.stkBar{position:sticky;bottom:0;z-index:6;background:var(--accent-ink);color:#fff;border-radius:14px 14px 0 0;padding:12px 16px;margin:0 -2px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 -4px 16px rgba(0,0,0,.12);}
+.stkBar .t{font-size:12px;opacity:.85;}
+.stkBar .v{font-size:20px;font-weight:700;}
+.stkList{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);}
+.stkList:last-child{border-bottom:none;}
+input[readonly]{background:var(--surface);color:var(--soft);}
+.modalBack{position:fixed;inset:0;background:rgba(43,35,32,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modalBox{background:var(--surface);border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);}
+.modalBox h2{font-size:17px;margin:0 0 8px;}
+.modalBox p{font-size:13.5px;margin:0 0 14px;white-space:pre-line;}
+</style>
+<style>
+.wall{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin-bottom:10px;}
+.wall.safe{border-left-color:var(--ok);}
+.wall.near{border-left-color:var(--warn);}
+.wall.over{border-left-color:var(--bad);}
+.wall .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.wall .nm{font-weight:700;font-size:15px;line-height:1.4;}
+.wall .who{font-size:11.5px;color:var(--soft);}
+.wall .rest{font-size:22px;font-weight:700;margin-top:6px;}
+.wall .rest small{font-size:12px;font-weight:600;color:var(--soft);margin-left:4px;}
+.wall .ppl{font-size:13.5px;margin-top:2px;}
+.wall .det{font-size:12px;color:var(--soft);margin-top:6px;line-height:1.6;}
+.bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:8px;}
+.bar i{display:block;height:100%;border-radius:99px;}
+.safe .bar i{background:var(--ok);} .near .bar i{background:var(--warn);} .over .bar i{background:var(--bad);}
+.sumCard{background:var(--accent-ink);color:#fff;border-radius:14px;padding:16px;margin-bottom:14px;}
+.sumCard .t{font-size:12px;opacity:.85;}
+.sumCard .v{font-size:19px;font-weight:700;line-height:1.5;margin-top:4px;}
+.sumCard .s{font-size:12.5px;opacity:.9;margin-top:6px;}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px;}
+.seg label{flex:1 1 0;min-width:84px;}
+.seg input{position:absolute;opacity:0;pointer-events:none;}
+.seg span{display:block;text-align:center;padding:10px 6px;border:1.5px solid var(--line);border-radius:10px;font-size:13px;font-weight:600;color:var(--soft);background:var(--surface);cursor:pointer;}
+.seg input:checked+span{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);}
+.src li{font-size:12.5px;margin-bottom:8px;line-height:1.6;}
+.src a{color:var(--accent-ink);word-break:break-all;}
+div.f{display:block;font-size:12.5px;color:var(--soft);margin-bottom:11px;}
+div.f>span.l{display:block;margin-bottom:4px;}
+.hint{font-size:12.5px;color:var(--soft);}
+.note{font-size:12px;color:var(--soft);}
+table.cmp td b{font-size:13.5px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div>
+<p class="eyebrow">扶養内で働くネイリストへ・2026年版</p>
+<h1>扶養の壁チェック</h1>
+</div>
+</header>
+<p id="status"></p>
+<nav class="tabs" id="tabs">
+<button data-tab="input">入力</button>
+<button data-tab="result">結果</button>
+<button data-tab="cost">外れたら</button>
+<button data-tab="src">数字の根拠</button>
+</nav>
+<div id="msgArea"></div>
+<main id="view"></main>
+<footer>
+このアプリは、2026年11月20日時点で国税庁・日本年金機構などの公開情報を確認して作った目安です。税金・社会保険の最終判断は、税務署・年金事務所・ご家族の勤め先の健康保険にご確認ください。<br>
+入力したデータは、この端末のブラウザ内にのみ保存され、外部には送信されません。
+</footer>
+</div>
+
+<script>
+'use strict';
+// ================= 正本(2026年版の数字はすべてここ) =================
+// 数字が変わったら、ここだけを書き換えます。計算式の中には数字を書きません。
+const RULES = {
+  version: '2026年版(2026年11月20日確認)',
+  kisoKojo: 1040000,          // 所得税の基礎控除(令和8年分・合計所得489万円以下)
+  kyuyoMin: 740000,           // 給与所得控除の最低保障額(令和8・9年分。住民税も令和9年度は74万円)
+  haiguKojoMax: 620000,       // 配偶者控除の対象：配偶者の合計所得 62万円以下
+  haiguFullMax: 950000,       // 配偶者特別控除 満額(38万円)：合計所得 95万円以下
+  haiguZero: 1330000,         // 配偶者特別控除なし：合計所得 133万円超
+  juminHikazei: 450000,       // 住民税(本人・単身)が非課税：合計所得 45万円以下の目安(令和9年度・給与収入119万円相当)
+  fuyou: 1300000,             // 健康保険の扶養：年間収入 130万円未満
+  fuyou60: 1800000,           // 60歳以上(または障害者)：180万円未満
+  shahoHours: 20,             // 勤め先の社会保険：週の所定労働時間20時間以上
+  shahoSize: 51,              // 企業規模：従業員(被保険者)51人以上(2027年10月から36人以上の予定)
+  nenkinMonth: 17920,         // 国民年金保険料(令和8年度・月額)
+  // 配偶者特別控除の表(配偶者の合計所得の上限, 夫の所得区分A/B/Cの控除額)
+  tokubetsu: [
+    [950000,[380000,260000,130000]],[1000000,[360000,240000,120000]],[1050000,[310000,210000,110000]],
+    [1100000,[260000,180000,90000]],[1150000,[210000,140000,70000]],[1200000,[160000,110000,60000]],
+    [1250000,[110000,80000,40000]],[1300000,[60000,40000,20000]],[1330000,[30000,20000,10000]]
+  ],
+  haiguKojo: [380000,260000,130000] // 配偶者控除(70歳未満)
+};
+
+// ================= 基本 =================
+const KEY = 'nailFuyou_v1';
+const $ = (s, r)=> (r||document).querySelector(s);
+const $$ = (s, r)=> Array.from((r||document).querySelectorAll(s));
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function parseNum(v){
+  if(v==null) return 0;
+  const s = String(v).replace(/[０-９．]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[,、円\s]/g,'');
+  const n = parseFloat(s); return isFinite(n) && n>0 ? n : 0;
+}
+function yen(n){ return Math.round(n).toLocaleString('ja-JP') + '円'; }
+function man(n){ const v = Math.round(n/1000)/10; return (Number.isInteger(v)? v : v.toFixed(1)) + '万円'; }
+function strOf(n){ return n ? String(n) : ''; }
+
+function defaultState(){
+  return { age:'u60', salon:'no', wage:0, week:0, commute:0, salaryYear:0, size:'51',
+    sales:0, direct:0, other:0, blue:'0', price:0, mat:0, husband:'A', allowance:0, allowLimit:0, allowBasis:'fuyou', kokuho:0 };
+}
+let S = defaultState();
+let tab = 'input';
+let storageOK = true;
+
+// ================= 計算 =================
+// 給与所得控除(令和8年分)：最低保障74万円。給与収入220万円までは74万円。
+function kyuyoDed(sal){
+  if(!(sal>0)) return 0;
+  let f;
+  if(sal<=1900000) f = 0;
+  else if(sal<=3600000) f = sal*0.3 + 80000;
+  else if(sal<=6600000) f = sal*0.2 + 440000;
+  else if(sal<=8500000) f = sal*0.1 + 1100000;
+  else f = 1950000;
+  return Math.min(sal, Math.max(RULES.kyuyoMin, f));
+}
+function calc(st){
+  const s = st || S;
+  const salonOn = s.salon==='yes';
+  const salary = salonOn ? (s.salaryYear>0 ? s.salaryYear : s.wage*s.week*52 + s.commute*12) : 0;
+  const salaryIncome = Math.max(0, salary - kyuyoDed(salary));
+  const blueMax = s.blue==='65' ? 650000 : (s.blue==='10' ? 100000 : 0);
+  const bizBefore = Math.max(0, s.sales - s.direct - s.other);
+  const blue = Math.min(blueMax, bizBefore);
+  const bizIncome = bizBefore - blue;
+  const gokei = salaryIncome + bizIncome;
+  const fuyouIncome = salary + Math.max(0, s.sales - s.direct);  // 健康保険の扶養で見る年間収入(協会けんぽの考え方の目安)
+  const fuyouLimit = s.age==='60' ? RULES.fuyou60 : RULES.fuyou;
+  const shahoJoin = salonOn && s.week>=RULES.shahoHours && s.size==='51';
+  const cls = {A:0,B:1,C:2}[s.husband];
+  let husbandDed = 0;
+  if(cls!=null){
+    if(gokei<=RULES.haiguKojoMax) husbandDed = RULES.haiguKojo[cls];
+    else { const row = RULES.tokubetsu.find(r=>gokei<=r[0]); husbandDed = row ? row[1][cls] : 0; }
+  }
+  const perCust = Math.max(0, s.price - s.mat); // 1人施術するごとに増える「売上−材料費」
+  return {salary, salaryIncome, bizIncome, blue, gokei, fuyouIncome, fuyouLimit, shahoJoin, husbandDed, perCust, salaryOnly: salonOn && !(s.sales>0)};
+}
+function walls(c){
+  const s = S;
+  const list = [];
+  const add = (o)=> list.push(o);
+  add({id:'jumin', nm:'あなたの住民税がかかり始める', who:'あなた', val:c.gokei, lim:RULES.juminHikazei, basis:'所得', incl:true,
+       det:'合計所得45万円以下なら、住民税はかからない目安です(2027年度・単身の場合)。お住まいの市町村で少し違うことがあります。'});
+  add({id:'shotoku', nm:'あなたの所得税がかかり始める', who:'あなた', val:c.gokei, lim:RULES.kisoKojo, basis:'所得', incl:true,
+       det:'2026年分は、基礎控除104万円まで所得税がかかりません。国民年金などの保険料を払った分は、さらに引けます。'});
+  add({id:'haigu', nm:'夫の配偶者控除が満額(38万円)で使える', who:'夫の税金', val:c.gokei, lim:RULES.haiguFullMax, basis:'所得', incl:true,
+       det:`合計所得95万円以下なら、配偶者控除または配偶者特別控除が満額です。今の見込みでの夫の控除額：${yen(c.husbandDed)}(夫の所得が900万円以下なら最大38万円)。`});
+  add({id:'fuyou', nm:`夫の健康保険の扶養(${s.age==='60'?'180':'130'}万円)`, who:'社会保険', val:c.fuyouIncome, lim:c.fuyouLimit, basis:'健保の収入', incl:false,
+       det:(c.salaryOnly ? '給料だけの場合、2026年4月から「雇用契約の内容」で見込む年収で判定します(残業代は含めません)。' : '業務委託・自営の分は「売上−材料費などの直接の経費」で数える目安です(協会けんぽの考え方)。家賃や青色申告特別控除は引けないことが多く、夫の健康保険によって数え方が違います。') + ' 交通費(通勤手当)も含みます。'});
+  add({id:'zero', nm:'夫の配偶者特別控除がゼロになる', who:'夫の税金', val:c.gokei, lim:RULES.haiguZero, basis:'所得', incl:true,
+       det:'合計所得133万円を超えると、夫の配偶者特別控除はなくなります。95万円を超えたところから、少しずつ減っていきます。'});
+  if(s.allowance>0 && s.allowLimit>0){
+    const v = s.allowBasis==='fuyou' ? c.fuyouIncome : (c.salary + s.sales);
+    add({id:'allow', nm:`夫の会社の家族手当(月${yen(s.allowance)})`, who:'夫の会社', val:v, lim:s.allowLimit, basis: s.allowBasis==='fuyou'?'健保の収入':'年収', incl:false,
+         det:`入力した条件(${s.allowBasis==='fuyou'?'扶養の収入':'給料＋売上'}が${man(s.allowLimit)}未満)で判定しています。外れると年${yen(s.allowance*12)}が減ります。条件は夫の会社の規定でご確認ください。`});
+  }
+  list.forEach(w=>{
+    w.rest = w.incl ? w.lim - w.val : w.lim - 1 - w.val; // 「以下」は上限ちょうどまでOK、「未満」は1円手前まで
+    w.ratio = w.lim>0 ? w.val/w.lim : 0;
+    w.state = w.rest<0 ? 'over' : (w.ratio>=0.9 ? 'near' : 'safe');
+    w.people = c.perCust>0 && w.rest>0 ? Math.floor(w.rest / c.perCust) : null;
+  });
+  return list;
+}
+
+// ================= 保存 =================
+function saveNow(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ storageOK=false; setStatus('⚠ この環境では自動保存が使えません', true); } }
+let saveTimer=null; function touch(){ clearTimeout(saveTimer); saveTimer=setTimeout(saveNow,300); }
+function setStatus(t, bad){ const el=$('#status'); el.textContent=t; el.classList.toggle('bad', !!bad); }
+function sanitize(d){
+  const b = defaultState(); if(!d || typeof d!=='object') return b;
+  const o = {...b};
+  ['wage','week','commute','salaryYear','sales','direct','other','price','mat','allowance','allowLimit','kokuho'].forEach(k=>{ o[k] = Math.min(parseNum(d[k]), 1e9); });
+  o.week = Math.min(o.week, 80);
+  o.age = d.age==='60' ? '60' : 'u60';
+  o.salon = d.salon==='yes' ? 'yes' : 'no';
+  o.size = d.size==='u51' ? 'u51' : '51';
+  o.blue = ['65','10','0'].includes(d.blue) ? d.blue : '0';
+  o.husband = ['A','B','C','D'].includes(d.husband) ? d.husband : 'A';
+  o.allowBasis = d.allowBasis==='nenshu' ? 'nenshu' : 'fuyou';
+  return o;
+}
+
+// ================= 画面部品 =================
+function num(f, ph, unit){ return `<div class="sfx"><input type="text" inputmode="numeric" autocomplete="off" data-f="${f}" data-num="1" value="${esc(strOf(S[f]))}" placeholder="${esc(ph)}"><span>${unit||'円'}</span></div>`; }
+function seg(f, opts){ return `<div class="seg">${opts.map(([v,l])=>`<label><input type="radio" name="${f}" data-f="${f}" value="${v}" ${S[f]===v?'checked':''}><span>${l}</span></label>`).join('')}</div>`; }
+function kv(k, v, strong){ return `<div class="kv${strong?' strong':''}"><span class="k">${k}</span><span>${v}</span></div>`; }
+
+function renderInput(){
+  const salon = S.salon==='yes';
+  return `<div class="card"><h2>あなたのこと</h2>
+<div class="f"><span class="l">年齢(12月31日時点)</span>${seg('age',[['u60','60歳未満'],['60','60歳以上']])}</div>
+<div class="f"><span class="l">夫の今年の所得(年収)</span>${seg('husband',[['A','900万以下'],['B','〜950万'],['C','〜1,000万'],['D','超える']])}<span class="note">所得900万円は、給料だけなら年収およそ1,095万円です。わからなければ「900万以下」のままで大丈夫です。</span></div>
+</div>
+
+<div class="card"><h2>業務委託・自分のサロン(個人事業)</h2>
+<p class="hint" style="margin:0 0 10px;">今年(1〜12月)の見込みを入れます。まだ年の途中なら、これまでの実績＋残りの予定です。</p>
+<label class="f"><span class="l">売上の見込み(1年分)</span>${num('sales','例：1200000')}</label>
+<label class="f"><span class="l">材料費・仕入れ(ジェル・パーツなど)</span>${num('direct','例：150000')}</label>
+<label class="f"><span class="l">そのほかの経費(家賃・交通費・通信費など)</span>${num('other','例：200000')}</label>
+<div class="f"><span class="l">青色申告特別控除</span>${seg('blue',[['65','65万円'],['10','10万円'],['0','白色・なし']])}</div>
+</div>
+
+<div class="card"><h2>サロン勤め(お給料)</h2>
+<div class="f"><span class="l">お給料をもらう働き方もある？</span>${seg('salon',[['no','ない'],['yes','ある']])}</div>
+${salon ? `<div class="grid2">
+<label class="f"><span class="l">時給</span>${num('wage','例：1100')}</label>
+<label class="f"><span class="l">週の契約時間</span>${num('week','例：15','時間')}</label>
+</div>
+<label class="f"><span class="l">通勤手当(月額)</span>${num('commute','例：5000')}</label>
+<label class="f"><span class="l">月給制などで年収がわかるときは(任意)</span>${num('salaryYear','例：1000000')}<span class="note">入れると、時給×時間の計算より優先します。</span></label>
+<div class="f"><span class="l">勤め先の人数(厚生年金に入っている人)</span>${seg('size',[['51','51人以上'],['u51','50人以下']])}<span class="note">2027年10月から36人以上の会社も対象になる予定です。</span></div>` : ''}
+</div>
+
+<div class="card"><h2>1人あたりの施術(「あと何人」の計算用)</h2>
+<div class="grid2">
+<label class="f"><span class="l">平均の施術単価</span>${num('price','例：6000')}</label>
+<label class="f"><span class="l">1人あたりの材料費</span>${num('mat','例：500')}</label>
+</div>
+<p class="hint" style="margin:0;">ネイル原価計算アプリをお使いなら、メニューの価格と材料費をそのまま入れてください。</p>
+</div>
+
+<div class="card"><h2>夫の会社の家族手当(ある場合)</h2>
+<div class="grid2">
+<label class="f"><span class="l">手当の月額</span>${num('allowance','例：10000')}</label>
+<label class="f"><span class="l">もらえる上限</span>${num('allowLimit','例：1300000')}</label>
+</div>
+<div class="f"><span class="l">上限の数え方</span>${seg('allowBasis',[['fuyou','扶養と同じ'],['nenshu','給料＋売上']])}<span class="note">条件は会社ごとに違います。夫の会社の規定で確認してください。</span></div>
+</div>
+<button class="btn full" data-act="goResult">結果を見る</button>`;
+}
+
+function renderResult(){
+  const c = calc(), ws = walls(c);
+  if(!(S.sales>0) && !(c.salary>0)) return `<div class="empty">まず「入力」タブで、売上やお給料の見込みを入れてください。<br><button class="btn secondary small" style="margin-top:10px;" data-act="goInput">入力する</button></div>`;
+  const firstOver = ws.filter(w=>w.state==='over');
+  const nextWall = ws.filter(w=>w.rest>=0).sort((a,b)=>a.rest-b.rest)[0];
+  let h = `<div class="sumCard"><div class="t">いちばん近い壁</div>`;
+  if(c.shahoJoin) h += `<div class="v">勤め先の社会保険に入る条件です</div><div class="s">週${S.week}時間・51人以上の会社なので、扶養ではなく自分で社会保険に入ります。</div>`;
+  else if(nextWall) h += `<div class="v">${esc(nextWall.nm)}まで<br>あと${yen(nextWall.rest)}</div>${nextWall.people!=null?`<div class="s">施術であと約${nextWall.people}人分です</div>`:''}`;
+  else h += `<div class="v">すべての壁を超えています</div>`;
+  h += `</div>`;
+  if(c.shahoJoin || (S.salon==='yes')){
+    h += `<div class="wall ${c.shahoJoin?'over':(S.week>=16?'near':'safe')}"><div class="top"><div><div class="who">勤め先</div><div class="nm">勤め先の社会保険に入る(週20時間)</div></div></div>
+<div class="rest">${c.shahoJoin?'加入します':(S.size==='u51'?'今は対象外':`あと週${Math.max(0,RULES.shahoHours-S.week)}時間`)}</div>
+<div class="det">週の契約時間20時間以上・51人以上の会社・学生でない、で加入します(月8.8万円の条件は2026年10月になくなりました)。契約が20時間未満でも、実際に2か月続けて週20時間以上働くと、3か月目から加入になることがあります。</div></div>`;
+  }
+  ws.forEach(w=>{
+    const pct = Math.min(100, Math.round(w.ratio*100));
+    h += `<div class="wall ${w.state}"><div class="top"><div><div class="who">${esc(w.who)}</div><div class="nm">${esc(w.nm)}</div></div><span class="chip ${w.state==='over'?'bad':(w.state==='near'?'mid':'good')}">${w.state==='over'?'超えています':(w.state==='near'?'あと少し':'セーフ')}</span></div>
+<div class="rest">${w.rest>=0?`あと${yen(w.rest)}`:`${yen(-w.rest)}オーバー`}<small>${esc(w.basis)}で${man(w.lim)}${w.incl?'以下':'未満'}</small></div>
+${w.people!=null?`<div class="ppl">施術であと約<b>${w.people}人</b></div>`:''}
+<div class="bar"><i style="width:${pct}%"></i></div>
+<div class="det">いま：${esc(w.basis)} ${yen(w.val)}。${esc(w.det)}</div></div>`;
+  });
+  h += `<div class="card"><h2>計算の中身</h2>
+${kv('お給料(年)', yen(c.salary))}
+${kv('お給料の所得(給料−74万円など)', yen(c.salaryIncome))}
+${kv('事業の所得(売上−経費−青色控除)', yen(c.bizIncome))}
+${kv('合計所得(税金の壁で使う数字)', yen(c.gokei), true)}
+${kv('健保の扶養で見る収入', yen(c.fuyouIncome), true)}
+<p class="hint">「あと何人」は、1人施術するたびに「単価−材料費」(${yen(c.perCust)})ずつ増えるとして計算しています。</p></div>`;
+  return h;
+}
+
+function renderCost(){
+  const c = calc();
+  const nenkin = RULES.nenkinMonth*12;
+  const allow = (S.allowance>0 ? S.allowance*12 : 0);
+  const lose = nenkin + S.kokuho + allow;
+  const gap = Math.max(0, c.fuyouLimit - 1 - c.fuyouIncome);
+  const need = c.perCust>0 ? Math.ceil(lose / c.perCust) : null;
+  return `<div class="card"><h2>扶養を外れると、毎年かかるお金</h2>
+<p class="hint" style="margin:0 0 10px;">夫の健康保険の扶養から外れると、国民年金と国民健康保険を自分で払います(勤め先の社会保険に入る場合は、その保険料になります)。</p>
+${kv('国民年金(2026年度 月17,920円×12か月)', yen(nenkin))}
+<label class="f" style="margin-top:10px;"><span class="l">国民健康保険(年額の目安・市町村で違います)</span>${num('kokuho','例：150000')}<span class="note">お住まいの市町村のホームページの「保険料シミュレーション」で調べられます。</span></label>
+${allow?kv('夫の会社の家族手当(年)', yen(allow)):''}
+${kv('合計(年)', yen(lose), true)}</div>
+<div class="card"><h2>「働き損」を抜けるには</h2>
+${kv('扶養の壁まで、いまあと', yen(gap))}
+${need!=null ? `<p style="margin:10px 0 0;font-size:14px;">壁を超えたあと、上の負担を取り返すには、売上をさらに約<b>${yen(lose)}</b>(材料費を除いた手取りで)増やす必要があります。施術でおよそ<b>${need}人</b>分です。</p>` : '<p class="hint">「入力」タブで施術単価と材料費を入れると、何人分かを出します。</p>'}
+<p class="hint">税金や家族手当の変化もあるので、実際の差はこれより大きくなることがあります。迷うときは、超えるなら「しっかり超える」、超えないなら「壁の手前で止める」のが一般的な考え方です。</p></div>`;
+}
+
+function renderSrc(){
+  const rows = [
+    ['所得税の基礎控除104万円・給与所得控除の最低保障74万円(2026年分・12月の年末調整から)','国税庁「令和8年分 年末調整のしかた」','https://www.nta.go.jp/publication/pamph/gensen/nencho2026/01.htm'],
+    ['配偶者控除(合計所得62万円以下)・配偶者特別控除(95万円以下で満額、133万円超でゼロ)','国税庁「令和8年分 給与所得者の基礎控除申告書 兼 配偶者控除等申告書」','https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_06.pdf'],
+    ['社会保険の月8.8万円の条件が2026年10月1日に撤廃','日本年金機構','https://www.nenkin.go.jp/oshirase/taisetu/jigyosho/2026/202610/100104.html'],
+    ['19歳以上23歳未満の扶養は150万円未満(2025年10月から)・60歳以上は180万円未満','日本年金機構','https://www.nenkin.go.jp/oshirase/taisetu/2025/202508/0819.html'],
+    ['住民税(2027年度)：単身で給与収入119万円以下は非課税・給与所得控除の最低保障74万円','神戸市「2027年度からの住民税の主な改正内容」','https://www.city.kobe.lg.jp/a83576/kurashi/tax/shikenminze/r9kaisei.html'],
+    ['国民年金保険料 月17,920円(2026年度)','日本年金機構「国民年金保険料 納付のご案内」','https://www.nenkin.go.jp/oshirase/taisetu/2026/202603/0302.files/04.pdf'],
+    ['給料だけの人の扶養判定は2026年4月から雇用契約の内容で見込む年収で(残業代は含めない)','厚生労働省の通知を解説した社労士の記事','https://hrmos.co/roumu-journal/change-in-dependent-status-determination'],
+    ['実労働時間が2か月続けて週20時間以上→3か月目から社会保険に加入することがある','社労士の記事(日本年金機構の事例集にもとづく)','https://hrmos.co/roumu-journal/social-insurance-enrollment-for-part-time-workers/'],
+    ['企業規模の条件は2027年10月から36人以上へ段階的に下がる予定','解説記事(厚生労働省資料にもとづく)','https://incomeup.co.jp/media/guides/social-insurance-coverage-expansion/'],
+    ['個人事業の扶養の収入は「売上−直接の経費」で見る(協会けんぽ)・健保によって違う','Square「個人事業主は扶養に入れる？」','https://squareup.com/jp/ja/townsquare/can-a-sole-proprietor-be-dependent']
+  ];
+  return `<div class="card"><h2>このアプリの数字(${esc(RULES.version)})</h2>
+<table class="cmp"><tbody>
+<tr><td>あなたの住民税(単身)</td><td><b>合計所得 45万円以下</b></td></tr>
+<tr><td>夫の配偶者控除</td><td><b>62万円以下</b></td></tr>
+<tr><td>夫の配偶者特別控除 満額</td><td><b>95万円以下</b></td></tr>
+<tr><td>あなたの所得税</td><td><b>104万円以下</b></td></tr>
+<tr><td>夫の配偶者特別控除 ゼロ</td><td><b>133万円超</b></td></tr>
+<tr><td>健康保険の扶養</td><td><b>130万円未満</b><span class="sub">60歳以上 180万円未満</span></td></tr>
+<tr><td>勤め先の社会保険</td><td><b>週20時間以上</b><span class="sub">51人以上の会社</span></td></tr>
+</tbody></table>
+<p class="hint">お給料だけなら、合計所得62万・95万・104万・133万円は、年収136万・169万・178万・207万円にあたります。</p></div>
+<div class="card"><h2>確認した資料</h2><ul class="src" style="padding-left:18px;margin:0;">
+${rows.map(([t,n,u])=>`<li>${esc(t)}<br><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}
+</ul><p class="hint">壁の数字は毎年のように変わります。このアプリは、変わったときに数字を更新します。</p></div>`;
+}
+
+// ================= 描画・操作 =================
+function render(){
+  $$('#tabs button').forEach(b=> b.classList.toggle('active', b.dataset.tab===tab));
+  $('#view').innerHTML = tab==='input' ? renderInput() : tab==='result' ? renderResult() : tab==='cost' ? renderCost() : renderSrc();
+}
+function setTab(t){ tab=t; render(); window.scrollTo(0,0); }
+$('#tabs').addEventListener('click', e=>{ const b=e.target.closest('button[data-tab]'); if(b) setTab(b.dataset.tab); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act]'); if(!b) return;
+  if(b.dataset.act==='goResult') setTab('result'); else if(b.dataset.act==='goInput') setTab('input'); });
+function onEdit(e){
+  const el=e.target, f=el.dataset && el.dataset.f; if(!f || !(f in S)) return;
+  if(el.type==='radio'){ if(!el.checked) return; S[f]=el.value; touch(); if(f==='salon'){ render(); } else if(tab==='cost'){ render(); } return; }
+  S[f] = el.dataset.num ? parseNum(el.value) : el.value;
+  if(f==='week') S.week = Math.min(S.week, 80);
+  touch();
+}
+document.addEventListener('input', onEdit);
+document.addEventListener('change', onEdit);
+document.addEventListener('focusout', e=>{ const el=e.target; if(el.dataset && el.dataset.num && el.value.trim()!==''){ const n=parseNum(el.value); el.value = n?String(n):''; } if(tab==='cost' && el.dataset && el.dataset.f==='kokuho') render(); });
+(function init(){
+  try{ const raw=localStorage.getItem(KEY); if(raw){ S=sanitize(JSON.parse(raw)); setStatus('前回の入力を復元しました'); } else setStatus('入力内容は自動で保存されます'); }
+  catch(err){ S=defaultState(); storageOK=false; setStatus('⚠ この環境では自動保存が使えません', true); }
+  render();
+})();
+</script>
+</body>
+</html>
