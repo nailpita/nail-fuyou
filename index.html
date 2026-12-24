@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>扶養の壁チェック 2026｜ネイリスト向け</title>
+<meta name="theme-color" content="#B85C7A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="扶養の壁">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
 :root{
 --bg:#F6F4F1; --surface:#FFFFFF; --ink:#2B2320; --soft:#6B6058; --line:#E6E0D8;
@@ -159,6 +166,7 @@ table.cmp td b{font-size:13.5px;}
 </div>
 </header>
 <p id="status"></p>
+<div id="sgBox"></div>
 <nav class="tabs" id="tabs">
 <button data-tab="input">入力</button>
 <button data-tab="result">結果</button>
@@ -168,7 +176,7 @@ table.cmp td b{font-size:13.5px;}
 <div id="msgArea"></div>
 <main id="view"></main>
 <footer>
-このアプリは、2026年11月20日時点で国税庁・日本年金機構などの公開情報を確認して作った目安です。税金・社会保険の最終判断は、税務署・年金事務所・ご家族の勤め先の健康保険にご確認ください。<br>
+このアプリは、2026年12月24日時点で国税庁・日本年金機構などの公開情報を確認して作った目安です。税金・社会保険の最終判断は、税務署・年金事務所・ご家族の勤め先の健康保険にご確認ください。<br>
 入力したデータは、この端末のブラウザ内にのみ保存され、外部には送信されません。
 </footer>
 </div>
@@ -178,7 +186,7 @@ table.cmp td b{font-size:13.5px;}
 // ================= 正本(2026年版の数字はすべてここ) =================
 // 数字が変わったら、ここだけを書き換えます。計算式の中には数字を書きません。
 const RULES = {
-  version: '2026年版(2026年11月20日確認)',
+  version: '2026年版(2026年12月24日確認)',
   kisoKojo: 1040000,          // 所得税の基礎控除(令和8年分・合計所得489万円以下)
   kyuyoMin: 740000,           // 給与所得控除の最低保障額(令和8・9年分。住民税も令和9年度は74万円)
   haiguKojoMax: 620000,       // 配偶者控除の対象：配偶者の合計所得 62万円以下
@@ -236,14 +244,16 @@ function kyuyoDed(sal){
 function calc(st){
   const s = st || S;
   const salonOn = s.salon==='yes';
-  const salary = salonOn ? (s.salaryYear>0 ? s.salaryYear : s.wage*s.week*52 + s.commute*12) : 0;
+  // 税金の計算に使うお給料(通勤手当は非課税なので含めない)と、健康保険の扶養で見るお給料(通勤手当も含める)を分ける
+  const salary = salonOn ? (s.salaryYear>0 ? s.salaryYear : s.wage*s.week*52) : 0;
+  const commuteYear = salonOn ? s.commute*12 : 0;
   const salaryIncome = Math.max(0, salary - kyuyoDed(salary));
-  const blueMax = s.blue==='65' ? 650000 : (s.blue==='10' ? 100000 : 0);
+  const blueMax = s.blue==='65' ? 650000 : s.blue==='55' ? 550000 : (s.blue==='10' ? 100000 : 0);
   const bizBefore = Math.max(0, s.sales - s.direct - s.other);
   const blue = Math.min(blueMax, bizBefore);
   const bizIncome = bizBefore - blue;
   const gokei = salaryIncome + bizIncome;
-  const fuyouIncome = salary + Math.max(0, s.sales - s.direct);  // 健康保険の扶養で見る年間収入(協会けんぽの考え方の目安)
+  const fuyouIncome = salary + commuteYear + Math.max(0, s.sales - s.direct);  // 健康保険の扶養で見る年間収入(協会けんぽの考え方の目安)
   const fuyouLimit = s.age==='60' ? RULES.fuyou60 : RULES.fuyou;
   const shahoJoin = salonOn && s.week>=RULES.shahoHours && s.size==='51';
   const cls = {A:0,B:1,C:2}[s.husband];
@@ -253,7 +263,7 @@ function calc(st){
     else { const row = RULES.tokubetsu.find(r=>gokei<=r[0]); husbandDed = row ? row[1][cls] : 0; }
   }
   const perCust = Math.max(0, s.price - s.mat); // 1人施術するごとに増える「売上−材料費」
-  return {salary, salaryIncome, bizIncome, blue, gokei, fuyouIncome, fuyouLimit, shahoJoin, husbandDed, perCust, salaryOnly: salonOn && !(s.sales>0)};
+  return {salary, commuteYear, salaryIncome, bizIncome, blue, gokei, fuyouIncome, fuyouLimit, shahoJoin, husbandDed, perCust, salaryOnly: salonOn && !(s.sales>0)};
 }
 function walls(c){
   const s = S;
@@ -270,7 +280,7 @@ function walls(c){
   add({id:'zero', nm:'夫の配偶者特別控除がゼロになる', who:'夫の税金', val:c.gokei, lim:RULES.haiguZero, basis:'所得', incl:true,
        det:'合計所得133万円を超えると、夫の配偶者特別控除はなくなります。95万円を超えたところから、少しずつ減っていきます。'});
   if(s.allowance>0 && s.allowLimit>0){
-    const v = s.allowBasis==='fuyou' ? c.fuyouIncome : (c.salary + s.sales);
+    const v = s.allowBasis==='fuyou' ? c.fuyouIncome : (c.salary + c.commuteYear + s.sales);
     add({id:'allow', nm:`夫の会社の家族手当(月${yen(s.allowance)})`, who:'夫の会社', val:v, lim:s.allowLimit, basis: s.allowBasis==='fuyou'?'健保の収入':'年収', incl:false,
          det:`入力した条件(${s.allowBasis==='fuyou'?'扶養の収入':'給料＋売上'}が${man(s.allowLimit)}未満)で判定しています。外れると年${yen(s.allowance*12)}が減ります。条件は夫の会社の規定でご確認ください。`});
   }
@@ -295,7 +305,7 @@ function sanitize(d){
   o.age = d.age==='60' ? '60' : 'u60';
   o.salon = d.salon==='yes' ? 'yes' : 'no';
   o.size = d.size==='u51' ? 'u51' : '51';
-  o.blue = ['65','10','0'].includes(d.blue) ? d.blue : '0';
+  o.blue = ['65','55','10','0'].includes(d.blue) ? d.blue : '0';
   o.husband = ['A','B','C','D'].includes(d.husband) ? d.husband : 'A';
   o.allowBasis = d.allowBasis==='nenshu' ? 'nenshu' : 'fuyou';
   return o;
@@ -318,7 +328,7 @@ function renderInput(){
 <label class="f"><span class="l">売上の見込み(1年分)</span>${num('sales','例：1200000')}</label>
 <label class="f"><span class="l">材料費・仕入れ(ジェル・パーツなど)</span>${num('direct','例：150000')}</label>
 <label class="f"><span class="l">そのほかの経費(家賃・交通費・通信費など)</span>${num('other','例：200000')}</label>
-<div class="f"><span class="l">青色申告特別控除</span>${seg('blue',[['65','65万円'],['10','10万円'],['0','白色・なし']])}</div>
+<div class="f"><span class="l">青色申告特別控除</span>${seg('blue',[['65','65万円'],['55','55万円'],['10','10万円'],['0','白色・なし']])}<span class="note">65万円は期限内にe-Taxで出す場合、55万円は紙で出す場合です(どちらも複式簿記と貸借対照表が必要)。わからなければ10万円で入れると控えめな結果になります。</span></div>
 </div>
 
 <div class="card"><h2>サロン勤め(お給料)</h2>
@@ -328,7 +338,7 @@ ${salon ? `<div class="grid2">
 <label class="f"><span class="l">週の契約時間</span>${num('week','例：15','時間')}</label>
 </div>
 <label class="f"><span class="l">通勤手当(月額)</span>${num('commute','例：5000')}</label>
-<label class="f"><span class="l">月給制などで年収がわかるときは(任意)</span>${num('salaryYear','例：1000000')}<span class="note">入れると、時給×時間の計算より優先します。</span></label>
+<label class="f"><span class="l">月給制などで年収がわかるときは(任意・通勤手当を除く)</span>${num('salaryYear','例：1000000')}<span class="note">入れると、時給×時間の計算より優先します。通勤手当は上の欄に入れてください(税金では非課税、健康保険の扶養では収入に入ります)。</span></label>
 <div class="f"><span class="l">勤め先の人数(厚生年金に入っている人)</span>${seg('size',[['51','51人以上'],['u51','50人以下']])}<span class="note">2027年10月から36人以上の会社も対象になる予定です。</span></div>` : ''}
 </div>
 
@@ -374,7 +384,8 @@ ${w.people!=null?`<div class="ppl">施術であと約<b>${w.people}人</b></div>
 <div class="det">いま：${esc(w.basis)} ${yen(w.val)}。${esc(w.det)}</div></div>`;
   });
   h += `<div class="card"><h2>計算の中身</h2>
-${kv('お給料(年)', yen(c.salary))}
+${kv('お給料(年・通勤手当を除く)', yen(c.salary))}
+${c.commuteYear?kv('通勤手当(年・健保の扶養でだけ数えます)', yen(c.commuteYear)):''}
 ${kv('お給料の所得(給料−74万円など)', yen(c.salaryIncome))}
 ${kv('事業の所得(売上−経費−青色控除)', yen(c.bizIncome))}
 ${kv('合計所得(税金の壁で使う数字)', yen(c.gokei), true)}
@@ -413,7 +424,9 @@ function renderSrc(){
     ['給料だけの人の扶養判定は2026年4月から雇用契約の内容で見込む年収で(残業代は含めない)','厚生労働省の通知を解説した社労士の記事','https://hrmos.co/roumu-journal/change-in-dependent-status-determination'],
     ['実労働時間が2か月続けて週20時間以上→3か月目から社会保険に加入することがある','社労士の記事(日本年金機構の事例集にもとづく)','https://hrmos.co/roumu-journal/social-insurance-enrollment-for-part-time-workers/'],
     ['企業規模の条件は2027年10月から36人以上へ段階的に下がる予定','解説記事(厚生労働省資料にもとづく)','https://incomeup.co.jp/media/guides/social-insurance-coverage-expansion/'],
-    ['個人事業の扶養の収入は「売上−直接の経費」で見る(協会けんぽ)・健保によって違う','Square「個人事業主は扶養に入れる？」','https://squareup.com/jp/ja/townsquare/can-a-sole-proprietor-be-dependent']
+    ['個人事業の扶養の収入は「売上−直接の経費」で見る(協会けんぽ)・健保によって違う','Square「個人事業主は扶養に入れる？」','https://squareup.com/jp/ja/townsquare/can-a-sole-proprietor-be-dependent'],
+    ['月8.8万円(106万円の壁)の条件は2026年10月1日に撤廃','厚生労働省「令和8年10月の主な制度変更」','https://www.mhlw.go.jp/stf/newpage_76324.html'],
+    ['基礎控除104万円は2026年分・2027年分。青色申告特別控除は2027年分から65万円(e-Tax)・75万円(優良な電子帳簿)・紙は10万円に変わる予定','財務省「令和8年度税制改正の大綱」','https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm']
   ];
   return `<div class="card"><h2>このアプリの数字(${esc(RULES.version)})</h2>
 <table class="cmp"><tbody>
@@ -450,10 +463,28 @@ function onEdit(e){
 document.addEventListener('input', onEdit);
 document.addEventListener('change', onEdit);
 document.addEventListener('focusout', e=>{ const el=e.target; if(el.dataset && el.dataset.num && el.value.trim()!==''){ const n=parseNum(el.value); el.value = n?String(n):''; } if(tab==='cost' && el.dataset && el.dataset.f==='kokuho') render(); });
+// ---- ホーム画面に追加する案内(iPhoneのSafari・LINEやInstagramの中で開いたとき) ----
+function renderHomeTip(){
+  const box = $('#sgBox'); if(!box) return;
+  const ua = navigator.userAgent||'';
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const standalone = navigator.standalone===true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  const inApp = /Line\/|Instagram|FBAN|FBAV|FB_IAB|TikTok|Twitter/i.test(ua);
+  let hide=''; try{ hide = localStorage.getItem(KEY+':hideTip')||''; }catch(e){}
+  const today = new Date().toISOString().slice(0,10);
+  if(inApp){
+    box.innerHTML = '<div class="msg warn"><b>LINE・Instagramなどのアプリの中で開いています。</b>入力が保存されないことがあります。画面の「…」や共有ボタンから「ブラウザで開く」(iPhoneはSafari)を選んでください。</div>';
+  } else if(isIOS && !standalone && hide!==today){
+    box.innerHTML = '<div class="msg ok" style="color:var(--ink);"><b>📱 ホーム画面に追加すると、アプリのように使えます</b><br>画面の下(または上)の共有ボタン[↑]→「ホーム画面に追加」→「追加」。見当たらないときは、アドレスバーの右の「…」→「共有」から。<br><span class="note">Safariのまま7日ほど開かないと、入力した数字が消えることがあります(数字を入れ直せば大丈夫です)。</span><div style="margin-top:6px;"><button class="btn ghost small" data-act="hideTip">今日は表示しない</button></div></div>';
+  } else box.innerHTML = '';
+}
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="hideTip"]'); if(!b) return; try{ localStorage.setItem(KEY+':hideTip', new Date().toISOString().slice(0,10)); }catch(err){} renderHomeTip(); });
+
 (function init(){
   try{ const raw=localStorage.getItem(KEY); if(raw){ S=sanitize(JSON.parse(raw)); setStatus('前回の入力を復元しました'); } else setStatus('入力内容は自動で保存されます'); }
   catch(err){ S=defaultState(); storageOK=false; setStatus('⚠ この環境では自動保存が使えません', true); }
   render();
+  renderHomeTip();
 })();
 </script>
 </body>
